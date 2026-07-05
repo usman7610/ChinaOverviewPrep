@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chinese Culture & Society — Study + Test</title>
+<style>
+  :root{
+    --bg:#0b0f1e; --panel:#141a2e; --panel2:#1b2340; --accent:#7c5cff;
+    --accent2:#4f8cff; --text:#eef0fa; --muted:#9aa3c7; --good:#3ddc97; --bad:#ff5c7c;
+    --border:#2a3358;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+    background:radial-gradient(circle at top, #171f3d, #0b0f1e 60%);
+    color:var(--text); min-height:100vh; padding:20px;
+  }
+  .wrap{max-width:820px;margin:0 auto;}
+  h1{font-size:22px;margin:0 0 4px;background:linear-gradient(90deg,var(--accent),var(--accent2));
+     -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:18px;}
+  .tabs{display:flex;gap:8px;margin-bottom:18px;}
+  .tab{flex:1;padding:10px;text-align:center;border-radius:10px;border:1px solid var(--border);
+       background:var(--panel);cursor:pointer;font-weight:600;color:var(--muted);transition:.2s;}
+  .tab.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;}
+  select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;
+         padding:8px 10px;font-size:14px;width:100%;margin-bottom:12px;}
+  .flash{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;}
+  .catlabel{display:inline-block;font-size:11px;color:var(--accent2);border:1px solid var(--accent2);
+            border-radius:20px;padding:2px 10px;margin-bottom:8px;}
+  .q{font-size:15px;margin-bottom:10px;line-height:1.4;}
+  .opt{padding:8px 10px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;font-size:14px;cursor:pointer;}
+  .opt.correct{border-color:var(--good);background:rgba(61,220,151,.12);color:var(--good);}
+  .opt.wrong{border-color:var(--bad);background:rgba(255,92,124,.12);color:var(--bad);}
+  .opt.picked{outline:2px solid var(--accent2);}
+  .tip{margin-top:10px;font-size:13px;color:var(--muted);background:rgba(124,92,255,.08);
+       border-left:3px solid var(--accent);padding:8px 10px;border-radius:6px;display:none;}
+  .btnrow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  button{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:#fff;
+         padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px;}
+  button.secondary{background:var(--panel2);border:1px solid var(--border);color:var(--text);}
+  .counter{color:var(--muted);font-size:13px;margin-bottom:10px;}
+  .hidden{display:none;}
+  .progress-bar{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-bottom:14px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.3s;}
+  .score{font-size:34px;font-weight:800;text-align:center;margin:10px 0;}
+  .reviewitem{border-bottom:1px solid var(--border);padding:10px 0;font-size:13px;}
+  .reviewitem b{color:var(--accent2);}
+  .badge{font-size:11px;background:var(--accent);padding:2px 8px;border-radius:10px;margin-left:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Chinese Culture & Society — Exam Prep</h1>
+  <div class="sub">90 questions • 6 categories • Study first, then test yourself</div>
+
+  <div class="tabs">
+    <div class="tab active" id="tabStudy" onclick="switchTab('study')">📚 Study Mode</div>
+    <div class="tab" id="tabTest" onclick="switchTab('test')">📝 Test Mode</div>
+  </div>
+
+  <!-- STUDY MODE -->
+  <div id="studyPanel">
+    <div class="card">
+      <select id="catFilter" onchange="loadStudy()">
+        <option value="all">All categories (90)</option>
+      </select>
+      <div class="counter" id="studyCounter"></div>
+      <div class="progress-bar"><div class="progress-fill" id="studyProgress"></div></div>
+      <div id="studyCardHolder"></div>
+      <div class="btnrow">
+        <button class="secondary" onclick="prevStudy()">◀ Previous</button>
+        <button onclick="toggleAnswer()">Show Answer</button>
+        <button class="secondary" onclick="nextStudy()">Next ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST MODE -->
+  <div id="testPanel" class="hidden">
+    <div class="card" id="testSetup">
+      <label style="font-size:13px;color:var(--muted);">Test category:</label>
+      <select id="testCatFilter">
+        <option value="all">All categories (90)</option>
+      </select>
+      <label style="font-size:13px;color:var(--muted);">Number of questions:</label>
+      <select id="testCount">
+        <option value="10">10</option>
+        <option value="20" selected>20</option>
+        <option value="30">30</option>
+        <option value="90">All (90)</option>
+      </select>
+      <button onclick="startTest()">Start Test</button>
+    </div>
+
+    <div class="card hidden" id="testRunning">
+      <div class="counter" id="testCounter"></div>
+      <div class="progress-bar"><div class="progress-fill" id="testProgress"></div></div>
+      <div id="testCardHolder"></div>
+      <div class="btnrow">
+        <button class="secondary" onclick="skipQuestion()">Skip</button>
+        <button onclick="nextTestQuestion()" id="nextBtn" disabled>Next Question ▶</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="testResult">
+      <div class="score" id="scoreText"></div>
+      <div id="scoreMsg" style="text-align:center;color:var(--muted);margin-bottom:14px;"></div>
+      <div class="btnrow" style="justify-content:center;">
+        <button onclick="restartTest()">Try Again</button>
+        <button class="secondary" onclick="switchTab('study')">Back to Study</button>
+      </div>
+      <div id="reviewList" style="margin-top:16px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS = {
+  hist:"History & Economy", sci:"Science & Inventions", songs:"Book of Songs (Shijing)",
+  poetry:"Tang Poetry & Poets", novels:"Classic Novels", opera:"Peking Opera"
+};
+
+const DATA = [
+{c:"hist",q:"During which historical period did China's industry reach its peak, accounting for 25%-50% of the world's GDP?",o:["The Song Dynasty","The Han Dynasty","The Ming Dynasty","The Tang Dynasty"],a:0},
+{c:"novels",q:"What was Lu Xun's first vernacular novel?",o:["Kong Yiji","A Madman's Diary","The True Story of Ah Q","Medicine"],a:1},
+{c:"opera",q:"Which opera is known as the \"ancestor of all operas\"?",o:["Kunqu Opera","Peking Opera","Huangmei Opera","Yue Opera"],a:0},
+{c:"poetry",q:"Which of the following is the traditional symbol of remembrance of lovers in China?",o:["Rose","Jade","Red bean","Jasmine"],a:2,tip:"Red bean = Wang Wei's poem 'Red Beans' — yaad rakho: Red bean = Relationship/love."},
+{c:"hist",q:"'The invisible hand' and 'the visible hand' in China's economic management refer respectively to:",o:["International trade and domestic trade","Private enterprise and state-owned enterprise","Agricultural policy and industrial policy","Market regulation and national macro-control"],a:3},
+{c:"poetry",q:"Li Bai is a ___ poet in Tang Dynasty.",o:["criticism","romantic","optimistic","realistic"],a:1,tip:"Li Bai = Romantic (dreamy/wine/moon). Du Fu = realistic. Yeh pair yaad rakho."},
+{c:"novels",q:"Which of the following is a novel by Lao She?",o:["Rickshaw Boy","Midnight","Water Margin","The True Story of Ah Q"],a:0},
+{c:"hist",q:"The proverb 'Food is the first necessity of the people' underpins state support for:",o:["Rice cultivation, tea production, and sericulture","Philosophical schools of thought","Astronomical observation","Naval expeditions"],a:0},
+{c:"sci",q:"The global impact of gunpowder illustrates how a single technology can:",o:["Be contained within its country of origin","Only affect military affairs","Delay the onset of the industrial revolution","Act as a multi-dimensional catalyst for geopolitical and social transformation"],a:3},
+{c:"sci",q:"The accidental discovery of gunpowder by alchemists is a classic example of:",o:["The superiority of Taoist philosophy over practical engineering","The deliberate military orientation of all ancient Chinese science","The unintended consequences of basic research and experimentation","The failure of empirical science in ancient China"],a:2},
+{c:"sci",q:"Sericulture improving women's social status highlights the relationship between:",o:["Religion and economic policy","Agriculture and military power","Urbanization and rural decline","Technology and gender roles"],a:3},
+{c:"poetry",q:"In 'To Wang Lun', what does 'the depth of Peach Blossom Pool being a thousand feet' set off?",o:["The profound friendship with Wang Lun","The beautiful scenery of Peach Blossom Pool","The actual depth of the pool water","His own large alcohol capacity"],a:0},
+{c:"poetry",q:"Who is the author of the Tang poem 'Red Beans'?",o:["Wang Wei","Han Yu","Du Fu","Li Bai"],a:0},
+{c:"opera",q:"The 'Chou' role in Peking Opera is best known for being:",o:["The heroic young warrior","The tragic female character","The clown/comic character with a white patch on the face","The noble and elegant character"],a:2},
+{c:"novels",q:"Which of the following is Lao She's representative drama?",o:["Teahouse","Sunrise","Wilderness","Thunderstorm"],a:0},
+{c:"novels",q:"Who is the author of Dream of the Red Chamber?",o:["Luo Guanzhong","Wu Cheng'en","Cao Xueqin","Shi Nai'an"],a:2},
+{c:"songs",q:"'If one hasn't studied The Book of Songs, he could not talk properly.' This is said by:",o:["Kongzi","Mengzi","Laozi","Zhuangzi"],a:0},
+{c:"opera",q:"The black color of facial mask in Peking Opera typically represents which personality?",o:["Sadness and grief","Cunning and treachery","Chaos and disorder","Loyalty and integrity"],a:3,tip:"Black = Loyalty/Integrity (e.g. Bao Zheng, Zhang Fei). Red = bravery/loyalty too, White = treacherous."},
+{c:"opera",q:"Which of the following is NOT one of the 'Four Great Male Dan Roles' in Peking Opera?",o:["Tan Dun","Mei Lanfang","Cheng Yanqiu","Xun Huasheng"],a:0},
+{c:"poetry",q:"Which of the following is a masterpiece of the Tang Dynasty poet Meng Haoran?",o:["Prelude to Water Melody","Farewell to Wang Lun","Slow, Slow Tune","A Traveler's Song"],a:3,tip:"⚠️ Tricky: correct is D (A Traveler's Song), not the poem's title trap A. Meng Haoran's famous piece — double-check this one."},
+{c:"opera",q:"Which of the following is NOT one of the Four Major Roles in Peking Opera?",o:["Sheng - Male role","Wei - Royal role","Dan - Female role","Jing - Painted-face male role"],a:1,tip:"4 roles = Sheng, Dan, Jing, Chou (not 'Wei')."},
+{c:"poetry",q:"What emotion does 'Stitching tightly before departure, fearing a long delay in return' depict about the mother?",o:["Concern for the child's travel safety","Hope that the child will bring more clothes","Worry about the child's sewing skills","Anxiety that the child will struggle to live abroad and fail to return soon"],a:3,tip:"From 'Ode to the Wanderer' (游子吟) by Meng Jiao."},
+{c:"opera",q:"In Peking Opera, what does the 'Dan' role primarily depict?",o:["Female characters or women roles","Villains with painted faces","Male warriors and officials","Clowns and comic characters"],a:0},
+{c:"novels",q:"The Romance of the Three Kingdoms, by Luo Guanzhong, is a:",o:["Love story among boys and girls of a declining noble family","Story about famous rebels gathered on an island","Story of political and military struggles","Story about purchasing Buddhist scriptures"],a:2},
+{c:"novels",q:"Which of the following is a long novel by Shi Nai'an?",o:["Strange Tales from a Lonely Studio","Water Margin","Dream of the Red Chamber","Romance of the Three Kingdoms"],a:1},
+{c:"songs",q:"关关雎鸠，在河之洲。窈窕淑女，君子好逑。 The rhyme of this poem is:",o:["[u]","[g]","[e]","[o]"],a:0,tip:"⚠️ Tricky one: correct is A [u] (jiu, zhou, qiu all rhyme with 'u' sound), not D."},
+{c:"novels",q:"Which four prominent families' fates are described in Dream of the Red Chamber?",o:["Jia, Wang, Shi, Xue","Jia, Li, Wang, Xue","Jia, Li, Wang, Shi","Jia, Zhang, Wang, Li"],a:0},
+{c:"hist",q:"The economic reform and opening-up policy, which led to rapid GDP growth, was initiated in which year?",o:["1978","1953","1949","1992"],a:0},
+{c:"poetry",q:"What literary genre does Li Bai's masterpiece 'Quiet Night Thoughts' belong to?",o:["Poetry","Prose","Romance","Drama"],a:0},
+{c:"hist",q:"The household contract responsibility system, first implemented in Xiaogang Village, replaced which practice?",o:["Export-oriented manufacturing","Private land ownership","State-owned industrial management","Collective farming"],a:3},
+{c:"novels",q:"Which of the following is a novel by Ba Jin?",o:["Midnight","Family","The Shop of the Lin Family","Rickshaw Boy"],a:1},
+{c:"hist",q:"Which is mentioned as a cause of severe air pollution in northern China a decade ago?",o:["A lack of industrial activity","Strict environmental enforcement","A coal-based energy structure used for heating and heavy industry","The use of solar and wind power"],a:2},
+{c:"opera",q:"In Peking Opera, the color red on a facial mask generally symbolizes:",o:["Deceitfulness and cunning","Loyalty, bravery, and uprightness","Ruthlessness and evil","Sadness and tragedy"],a:1},
+{c:"opera",q:"White in a Peking Opera facial mask usually indicates what kind of character?",o:["Joyful and benevolent","Honest and kind-hearted","Evil, treacherous, or suspicious","Courageous and fierce"],a:2},
+{c:"hist",q:"The concept of a 'socialist market economy with Chinese characteristics' was formally proposed in which year?",o:["1978","1992","2001","2025"],a:1},
+{c:"poetry",q:"Tang dynasty sees the peaks of literature achievement of:",o:["Prose","Poetry","Novels","Play"],a:1},
+{c:"songs",q:"Those 'ballads or folk songs' are usually accompanied by ___ in the Book of Songs.",o:["Local music","Orthodox music","Traditional music","Slow tempo dance music"],a:0,tip:"Group: Feng(folk)=local music, Ya(court)=orthodox music, Song(sacrificial)=slow dance music."},
+{c:"hist",q:"What is the primary reason for public ownership of key industries like energy and transportation in China?",o:["To ensure these vital sectors serve the public interest","To maximize government revenue","To increase competition among state-owned enterprises","To simplify the process of economic planning"],a:0},
+{c:"songs",q:"Guan Ju is a poem about the topic of:",o:["Love","Nature","Bird","Music"],a:0},
+{c:"songs",q:"Those 'court hymns or odes' are usually accompanied by ___ in the Book of Songs.",o:["Orthodox music","Traditional music","Slow tempo dance music","Local music"],a:0},
+{c:"hist",q:"As of 2025, what percentage of China's GDP was accounted for by industry?",o:["22%","35.6%","6.7%","88%"],a:1},
+{c:"songs",q:"___ is the first collection of poems in China.",o:["Yijing","The Analects of Confucius","Lisao","Shijing"],a:3},
+{c:"songs",q:"What was the famous literary genre in the Pre-Qin period?",o:["Prose","Poems","Dramas","Novels"],a:0},
+{c:"hist",q:"Which is proposed as a cultural reason for the stagnation of China's economy after the 14th century?",o:["A shift in global economic centers to Europe","A lack of natural resources","Loss of maritime dominance","The influence of Confucianism discouraging critical thinking and innovation"],a:3},
+{c:"hist",q:"'Clear waters and green mountains are as valuable as mountains of gold and silver' reflects China's policy on:",o:["Fiscal reform","Urbanization","Environmental protection and green development","International trade"],a:2},
+{c:"sci",q:"The significance of sericulture beyond economic value is that it:",o:["Was a simple craft requiring no innovation","Prevented women from other economic activity","Was the sole reason for the Great Wall","Required advanced knowledge in biology, temperature control, and material processing"],a:3},
+{c:"songs",q:"Those 'ballads or folk songs' are included in the Chapter of ___ in the Book of Songs.",o:["Feng","Song","Preface","Ya"],a:0},
+{c:"songs",q:"Those 'court hymns or odes' are included in the Chapter of ___ in the Book of Songs.",o:["Preface","Song","Feng","Ya"],a:3},
+{c:"opera",q:"In Peking Opera, what does the 'Sheng' role primarily depict?",o:["Female characters or women roles","Villains with painted faces","Male warriors and officials","Clowns and comic characters"],a:2},
+{c:"songs",q:"Those 'sacrificial songs' are included in the Chapter of ___ in the Book of Songs.",o:["Ya","Preface","Feng","Song"],a:3},
+{c:"songs",q:"Those 'sacrificial songs' are usually accompanied by ___ in the Book of Songs.",o:["Slow tempo dance music","Local music","Orthodox music","Traditional music"],a:0},
+{c:"hist",q:"Which of the following is NOT listed as a main feature of the socialist market economic system?",o:["Redistribution of Wealth","Public ownership of key industries","Government Regulation","A focus on maximizing short-term corporate profits"],a:3},
+{c:"hist",q:"What major 19th century event is a key turning point leading to wars and economic stagnation in China?",o:["The first five-year plan","The Reform and Opening-up policy","The Opium War","The establishment of the Republic of China"],a:2},
+{c:"songs",q:"The Book of Songs spans a period of over 500 years from early Western Zhou to mid Spring and Autumn Period, roughly:",o:["2000-100BC","1000-500BC","1000-2000AD","500-1000AD"],a:1},
+{c:"sci",q:"Bi Sheng's clay movable type used the same principle as modern lead movable type. This suggests:",o:["Printing technology peaked in the 11th century","Core mechanical concepts can persist while materials and precision evolve","Technological progress is always linear and predictable","Clay was superior to lead for all printing applications"],a:1},
+{c:"sci",q:"The distinction between pottery and porcelain shows ceramics advancement was driven by:",o:["Isolation of China from foreign influence","Decline of metalworking industries","The pursuit of both functional durability and aesthetic refinement","Availability of cheap labor"],a:2},
+{c:"hist",q:"Where did China's internal reforms first begin in 1978?",o:["In the countryside, starting with the household contract responsibility system","In the industrial sector of major cities like Shanghai","In the high-tech sector","In the special economic zones along the coast"],a:0},
+{c:"poetry",q:"Which literary genre reached its peak in the Tang Dynasty?",o:["Ci (lyric poetry)","Novels","Fu (rhapsody)","Poetry"],a:3},
+{c:"hist",q:"The term 'New Normal' in China's economy is characterized by:",o:["A decrease in government regulation of the market","A return to double-digit growth rates of the past","An appropriate economic growth rate and focus on high-quality development","A primary focus on heavy industry and resource extraction"],a:2},
+{c:"sci",q:"The transition from oracle bones/bamboo slips to paper represents a fundamental shift in:",o:["The cost of military equipment","The aesthetic standards of calligraphy","Religious practices","The scalability and accessibility of knowledge dissemination"],a:3},
+{c:"hist",q:"The Chinese Empire is defined as starting from Qin Shihuang's unification (221 BC) to which year?",o:["1840","1978","1949","1911"],a:3},
+{c:"hist",q:"Chinese literature before 1840 is called:",o:["Modern literature","Recent literature","Contemporary literature","Ancient literature"],a:3},
+{c:"poetry",q:"Which Tang Dynasty poet is known as the 'Immortal Poet'?",o:["Li Bai","Du Fu","Bai Juyi","Wang Wei"],a:0},
+{c:"hist",q:"Which national strategy aims to reduce regional disparities via infrastructure and investment in less-developed China?",o:["The Reform and Opening-up Policy","The 'Made in China 2025' initiative","The Western Development Strategy","The Digital Economy 2.0 plan"],a:2},
+{c:"sci",q:"Cai Lun's improvement of papermaking's deeper historical significance lies primarily in its:",o:["Role in reducing the cost of government administration","Immediate replacement of all writing materials in China","Contribution to the development of landscape painting","Facilitation of cultural and intellectual exchange across Eurasia over centuries"],a:3},
+{c:"poetry",q:"Who is the author of Ode to the Wanderer?",o:["Li Bai","Du Fu","Meng Jiao","Wang Wei"],a:2},
+{c:"songs",q:"How many works are there in The Book of Songs?",o:["305","105","300","200"],a:0},
+{c:"poetry",q:"In 'Seeing Meng Haoran Off to Guangling', where is Li Bai seeing his friend off to?",o:["Chang'an (present-day Xi'an)","Guangling (present-day Yangzhou)","Luoyang","Jinling (present-day Nanjing)"],a:1},
+{c:"hist",q:"By the end of the 15th Five-Year Plan, the core industries of the digital economy are targeted to reach what % of GDP?",o:["79.7%","6.7%","35.6%","12.5%"],a:3},
+{c:"novels",q:"Dream of the Red Chamber, by Cao Xueqin and Gao E, is a:",o:["Love story among boys and girls of a declining noble family","Story about purchasing Buddhist scriptures","Story about famous rebels gathered on an island","Story of political and military struggles"],a:0},
+{c:"novels",q:"Which of the following is a novel by Wu Cheng'en of the Ming Dynasty?",o:["Journey to the West","Strange Tales from a Lonely Studio","Dream of the Red Chamber","Water Margin"],a:0},
+{c:"sci",q:"The 'Four Great Inventions' narrative's primary limitation is that it:",o:["Focuses only on the Ming Dynasty","Overlooks many other significant innovations in agriculture, metallurgy, and engineering","Exaggerates the role of these inventions in global history","Proves China was the most advanced civilization in all eras"],a:1},
+{c:"hist",q:"China feeds approximately what % of the world's population with only ~7% of the world's arable land?",o:["12%","35%","22%","7%"],a:2},
+{c:"novels",q:"Whose story is told in The Peony Pavilion by Tang Xianzu?",o:["Guan Yu and Zhang Fei","Du Liniang and Liu Mengmei","Song Jiang and Li Kui","Zhang Sheng and Cui Yingying"],a:1},
+{c:"opera",q:"Which legendary hero is commonly depicted with a red facial mask, symbolizing loyalty and bravery?",o:["Yue Fei","Guan Yu (Guan Gong)","Cao Cao","Zhang Fei"],a:1},
+{c:"songs",q:"What is the first collection of ancient Chinese poems?",o:["The Book of Songs","Nineteen Ancient Poems","Collection of Yuefu Poems","Songs of Chu"],a:0},
+{c:"songs",q:"The Book of Songs is a collection of more than ___ poems.",o:["800","300","500","1000"],a:1},
+{c:"novels",q:"Who are 'Liu, Guan, and Zhang' in Romance of the Three Kingdoms?",o:["Liu Bang, Guan Ping, Zhang Fei","Liu Xiang, Guan Xing, Zhang Liang","Liu Bei, Guan Yu, Zhang Fei","Liu Bei, Lord Guan, Zhang Song"],a:2},
+{c:"opera",q:"A character with a black facial mask, known for integrity and honesty, is likely to be:",o:["Zhou Yu","Zhang Fei","Liu Bei","Duan Ku"],a:1},
+{c:"novels",q:"Which of the following does NOT belong to the 'Four Great Classical Novels'?",o:["Romance of the Three Kingdoms","Journey to the West","Water Margin","The Plum in the Golden Vase"],a:3,tip:"4 Great Classical Novels = Three Kingdoms, Journey to the West, Water Margin, Dream of the Red Chamber."},
+{c:"poetry",q:"Li Sao (Suffering Throes) is the representative work by:",o:["Li Bai","Wang Wei","Qu Yuan","Confucius"],a:2},
+{c:"hist",q:"What is the defining characteristic of China's socialist market economic system?",o:["Complete state ownership of all industries","Complete absence of government intervention","The market plays a decisive role in resource allocation with a strong emphasis on social welfare","Economic planning that dictates all production and pricing"],a:2},
+{c:"opera",q:"Which of the following options saw the beginning of opera?",o:["Praying for Rain","Celebrating the new year","Wedding","Commemorating the deceased"],a:0},
+{c:"novels",q:"The Journey to the West, by Wu Cheng'en, is a:",o:["Story of political and military struggles","Story about famous rebels gathered on an island","Love story among boys and girls of a declining noble family","Story about purchasing Buddhist scriptures"],a:3},
+{c:"poetry",q:"Which dynasty did the ci poet Li Qingzhao belong to?",o:["Tang","Song","Qing","Ming"],a:1},
+{c:"novels",q:"What is the pinnacle work of 'fantasy novels' in ancient Chinese literature?",o:["Flowers in the Mirror","Journey to the West","Investiture of the Gods","Strange Tales from a Lonely Studio"],a:1},
+{c:"novels",q:"The Outlaws of the Marsh, by Shi Nai'an, is a:",o:["Story of political and military struggles","Story about famous rebels gathered on an island","Story about purchasing Buddhist scriptures","Love story among boys and girls of a declining noble family"],a:1},
+{c:"poetry",q:"In Li Bai's Quiet Night Thought, what is the main emotion expressed while gazing at the moon?",o:["Homesickness","Unfulfilled ambition","Sadness over parting with friends","Longing for love"],a:0},
+{c:"poetry",q:"Who is the author of Lisao?",o:["Qu Yuan","Confucius","Fisherman","Chang'e"],a:0},
+{c:"hist",q:"What is the strategic goal of the 'Made in China 2025' initiative?",o:["To privatize all state-owned industries","To shift from being the 'world's factory' to a high-tech and intelligent manufacturing leader","To decrease the country's foreign exchange reserves","To focus solely on agricultural production"],a:1}
+];
+
+// populate category dropdowns
+function populateCats(selectId){
+  const sel = document.getElementById(selectId);
+  Object.keys(CATS).forEach(k=>{
+    const opt = document.createElement('option');
+    opt.value = k; opt.textContent = CATS[k] + " (" + DATA.filter(d=>d.c===k).length + ")";
+    sel.appendChild(opt);
+  });
+}
+populateCats('catFilter');
+populateCats('testCatFilter');
+
+// ---------- STUDY MODE ----------
+let studyList = DATA.map((d,i)=>({...d, idx:i}));
+let studyPos = 0;
+let showingAnswer = false;
+
+function loadStudy(){
+  const cat = document.getElementById('catFilter').value;
+  studyList = DATA.map((d,i)=>({...d, idx:i})).filter(d=> cat==='all' || d.c===cat);
+  studyPos = 0;
+  renderStudy();
+}
+function renderStudy(){
+  if(studyList.length===0){document.getElementById('studyCardHolder').innerHTML="<p>No questions.</p>";return;}
+  showingAnswer = false;
+  const item = studyList[studyPos];
+  document.getElementById('studyCounter').textContent = `Question ${studyPos+1} / ${studyList.length}`;
+  document.getElementById('studyProgress').style.width = ((studyPos+1)/studyList.length*100)+"%";
+  let html = `<div class="flash"><span class="catlabel">${CATS[item.c]}</span><div class="q">${item.idx+1}. ${item.q}</div>`;
+  item.o.forEach((op,i)=>{
+    html += `<div class="opt" id="sopt${i}">${String.fromCharCode(65+i)}. ${op}</div>`;
+  });
+  html += `<div class="tip" id="studyTip">${item.tip ? "💡 "+item.tip : "✅ Correct answer: " + String.fromCharCode(65+item.a)}</div></div>`;
+  document.getElementById('studyCardHolder').innerHTML = html;
+}
+function toggleAnswer(){
+  showingAnswer = !showingAnswer;
+  const item = studyList[studyPos];
+  document.getElementById('studyTip').style.display = showingAnswer ? 'block':'none';
+  document.getElementById('sopt'+item.a).classList.toggle('correct', showingAnswer);
+}
+function nextStudy(){ if(studyPos < studyList.length-1){studyPos++; renderStudy();} }
+function prevStudy(){ if(studyPos > 0){studyPos--; renderStudy();} }
+
+// ---------- TEST MODE ----------
+let testQuestions = [];
+let testPos = 0;
+let testScore = 0;
+let testAnswers = []; // {q, picked, correct, isRight}
+let testLocked = false;
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function startTest(){
+  const cat = document.getElementById('testCatFilter').value;
+  const count = parseInt(document.getElementById('testCount').value);
+  let pool = DATA.map((d,i)=>({...d, idx:i})).filter(d=> cat==='all' || d.c===cat);
+  pool = shuffle(pool).slice(0, Math.min(count, pool.length));
+  testQuestions = pool;
+  testPos = 0; testScore = 0; testAnswers = [];
+  document.getElementById('testSetup').classList.add('hidden');
+  document.getElementById('testResult').classList.add('hidden');
+  document.getElementById('testRunning').classList.remove('hidden');
+  renderTestQuestion();
+}
+
+function renderTestQuestion(){
+  testLocked = false;
+  document.getElementById('nextBtn').disabled = true;
+  const item = testQuestions[testPos];
+  document.getElementById('testCounter').textContent = `Question ${testPos+1} / ${testQuestions.length} — Score: ${testScore}`;
+  document.getElementById('testProgress').style.width = ((testPos)/testQuestions.length*100)+"%";
+  let html = `<div class="flash"><span class="catlabel">${CATS[item.c]}</span><div class="q">${item.idx+1}. ${item.q}</div>`;
+  item.o.forEach((op,i)=>{
+    html += `<div class="opt" id="topt${i}" onclick="pickAnswer(${i})">${String.fromCharCode(65+i)}. ${op}</div>`;
+  });
+  html += `<div class="tip" id="testTip"></div></div>`;
+  document.getElementById('testCardHolder').innerHTML = html;
+}
+
+function pickAnswer(i){
+  if(testLocked) return;
+  testLocked = true;
+  const item = testQuestions[testPos];
+  const isRight = i === item.a;
+  if(isRight) testScore++;
+  document.getElementById('topt'+i).classList.add(isRight?'correct':'wrong');
+  document.getElementById('topt'+i).classList.add('picked');
+  if(!isRight) document.getElementById('topt'+item.a).classList.add('correct');
+  const tipEl = document.getElementById('testTip');
+  tipEl.style.display = 'block';
+  tipEl.textContent = item.tip ? "💡 "+item.tip : (isRight ? "✅ Sahi jawab!" : "❌ Galat — sahi jawab: "+String.fromCharCode(65+item.a));
+  testAnswers.push({item, picked:i, isRight});
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function skipQuestion(){
+  if(testLocked) return;
+  const item = testQuestions[testPos];
+  testAnswers.push({item, picked:-1, isRight:false});
+  nextTestQuestion();
+}
+
+function nextTestQuestion(){
+  if(testPos < testQuestions.length-1){
+    testPos++;
+    renderTestQuestion();
+  } else {
+    finishTest();
+  }
+}
+
+function finishTest(){
+  document.getElementById('testRunning').classList.add('hidden');
+  document.getElementById('testResult').classList.remove('hidden');
+  const pct = Math.round((testScore/testQuestions.length)*100);
+  document.getElementById('scoreText').textContent = `${testScore} / ${testQuestions.length} (${pct}%)`;
+  let msg = pct>=90 ? "🔥 Zabardast! Ready ho tum." : pct>=70 ? "👍 Achha hai, thodi revision aur karo." : "📖 Abhi thodi aur mehnat chahiye, weak categories dobara study karo.";
+  document.getElementById('scoreMsg').textContent = msg;
+
+  const wrong = testAnswers.filter(a=>!a.isRight);
+  let html = "";
+  if(wrong.length>0){
+    html += `<h3 style="font-size:14px;color:var(--muted);">Review — Wrong / Skipped (${wrong.length})</h3>`;
+    wrong.forEach(a=>{
+      const pickedTxt = a.picked===-1 ? "Skipped" : String.fromCharCode(65+a.picked)+". "+a.item.o[a.picked];
+      html += `<div class="reviewitem"><span class="badge">${CATS[a.item.c]}</span><br><b>Q${a.item.idx+1}:</b> ${a.item.q}<br>
+      Your answer: ${pickedTxt}<br>Correct: <b>${String.fromCharCode(65+a.item.a)}. ${a.item.o[a.item.a]}</b>
+      ${a.item.tip? "<br>💡 "+a.item.tip : ""}</div>`;
+    });
+  } else {
+    html = "<p style='text-align:center;color:var(--good);'>Sab sahi! 🎉</p>";
+  }
+  document.getElementById('reviewList').innerHTML = html;
+}
+
+function restartTest(){
+  document.getElementById('testResult').classList.add('hidden');
+  document.getElementById('testSetup').classList.remove('hidden');
+}
+
+// ---------- TABS ----------
+function switchTab(tab){
+  document.getElementById('tabStudy').classList.toggle('active', tab==='study');
+  document.getElementById('tabTest').classList.toggle('active', tab==='test');
+  document.getElementById('studyPanel').classList.toggle('hidden', tab!=='study');
+  document.getElementById('testPanel').classList.toggle('hidden', tab!=='test');
+}
+
+loadStudy();
+</script>
+</body>
+</html>
